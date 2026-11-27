@@ -6,11 +6,11 @@
 <title>Study timer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#FFFFFF;--ink:#37352F;--mute:#787774;--line:#E9E9E7;--accent:#2B6E8F;--btn:#37352F;--btnink:#FFFFFF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191919;--ink:#D3D3D3;--mute:#9B9B9B;--line:#373737;--accent:#6FB4D6;--btn:#D3D3D3;--btnink:#191919}}
-:root[data-theme="dark"]{--bg:#191919;--ink:#D3D3D3;--mute:#9B9B9B;--line:#373737;--accent:#6FB4D6;--btn:#D3D3D3;--btnink:#191919}
+:root{--bg:#191919;--ink:#D3D3D3;--mute:#9B9B9B;--line:#373737;--accent:#6FB4D6;--btn:#D3D3D3;--btnink:#191919;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:transparent;color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
 main{max-width:30rem;margin:0 auto;padding:2.5rem 1.25rem;text-align:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:var(--mute);font:600 .9rem Manrope,system-ui,sans-serif;padding:.45rem 1rem;border-radius:999px;cursor:pointer}
