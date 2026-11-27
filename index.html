@@ -9,18 +9,18 @@
 :root{--bg:#191919;--ink:#D3D3D3;--mute:#9B9B9B;--line:#373737;--accent:#6FB4D6;--btn:#D3D3D3;--btnink:#191919;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{font-size:13px;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
-main{max-width:30rem;margin:0 auto;padding:2.5rem 1.25rem;text-align:center}
+main{max-width:30rem;margin:0 auto;padding:1.5rem 1rem;text-align:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;color:var(--mute);font:600 .9rem Manrope,system-ui,sans-serif;padding:.45rem 1rem;border-radius:999px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-#label{margin:2.5rem 0 0;color:var(--mute);font-weight:600}
-#time{font-size:clamp(4.5rem,22vw,7.5rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.05}
+#label{margin:1.25rem 0 0;color:var(--mute);font-weight:600}
+#time{font-size:clamp(3.2rem,14vw,4.6rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.05}
 main:is([data-k="break"],[data-k="set"],[data-k="warm"],[data-k="cool"]) #time{color:var(--accent)}
-#text{font-size:1.4rem;font-weight:600;margin:.5rem 0 .25rem;min-height:2rem}
+#text{font-size:1.2rem;font-weight:600;margin:.5rem 0 .25rem;min-height:2rem}
 #sub{color:var(--mute);margin:0;min-height:1.4rem}
-.ctl{display:flex;gap:.6rem;justify-content:center;margin:2rem 0 1.25rem}
+.ctl{display:flex;gap:.6rem;justify-content:center;margin:1.25rem 0 .9rem}
 .ctl button{font:600 1rem Manrope,system-ui,sans-serif;padding:.8rem 1.4rem;border-radius:.6rem;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .ctl #go{background:var(--btn);color:var(--btnink);border-color:var(--btn);min-width:8rem}
 label{color:var(--mute);font-size:.9rem}
