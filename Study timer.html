@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study timer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F5F6F8;--ink:#15181E;--mute:#6A7280;--line:#DDE0E6;--accent:#2B6E8F;--btn:#15181E;--btnink:#F5F6F8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161A;--ink:#E9ECF1;--mute:#8F97A5;--line:#2A2E36;--accent:#6FB4D6;--btn:#E9ECF1;--btnink:#14161A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161A;--ink:#E9ECF1;--mute:#8F97A5;--line:#2A2E36;--accent:#6FB4D6;--btn:#E9ECF1;--btnink:#14161A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:2.5rem 1.25rem;text-align:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font:600 .9rem Manrope,system-ui,sans-serif;padding:.45rem 1rem;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#label{margin:2.5rem 0 0;color:var(--mute);font-weight:600}
+#time{font-size:clamp(4.5rem,22vw,7.5rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1.05}
+main:is([data-k="break"],[data-k="set"],[data-k="warm"],[data-k="cool"]) #time{color:var(--accent)}
+#text{font-size:1.4rem;font-weight:600;margin:.5rem 0 .25rem;min-height:2rem}
+#sub{color:var(--mute);margin:0;min-height:1.4rem}
+.ctl{display:flex;gap:.6rem;justify-content:center;margin:2rem 0 1.25rem}
+.ctl button{font:600 1rem Manrope,system-ui,sans-serif;padding:.8rem 1.4rem;border-radius:.6rem;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.ctl #go{background:var(--btn);color:var(--btnink);border-color:var(--btn);min-width:8rem}
+label{color:var(--mute);font-size:.9rem}
+#stat{color:var(--mute);font-size:.9rem;margin:1rem 0 0;min-height:1.3rem}
+#sum{white-space:pre-wrap;border:1px solid var(--line);border-radius:.6rem;padding:.8rem;margin:1rem 0 .5rem}
+#copy{font:600 .9rem Manrope,system-ui,sans-serif;border:1px solid var(--line);background:none;color:var(--ink);border-radius:.6rem;padding:.5rem 1rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app" data-k="idle">
+  <div class="seg">
+    <button id="mDeep" aria-pressed="true">25 / 5</button>
+    <button id="mSets" aria-pressed="false">7.5 min sets</button>
+  </div>
+  <p id="label"></p>
+  <div id="time">25:00</div>
+  <p id="text"></p>
+  <p id="sub"></p>
+  <div class="ctl">
+    <button id="go">Start</button>
+    <button id="skip">Skip</button>
+    <button id="fin">Finish</button>
+  </div>
+  <label><input type="checkbox" id="warm" checked> Start with warm-up</label>
+  <p id="stat"></p>
+  <p id="sum" hidden></p>
+  <button id="copy" hidden>Copy log</button>
+</main>
+<script>
+const EX=["Pull-ups","Inverted rows","Pike push-ups","Push-ups","Dips","Squats","Nordic curl negatives","Hollow body hold"];
+const WARM=[["Arm circles + shoulder rolls",60],["Cat-cow spinal waves",40],["Deep squat holds, 3 x 20 sec",60],["Leg swings, front to back",60],["Leg swings, side to side",60],["Standing hip circles",60],["Scapular pull-ups, dead hang",30],["Wrist circles + flexor/extensor stretch",60],["Light jumping jacks or high knees",60]];
+const COOL=[["Lat stretch",30],["Chest/shoulder doorway stretch",60],["Hamstring stretch",60],["Quad stretch",60],["90/90 hip stretch",90],["Butterfly stretch",45],["Child’s pose",60]];
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+let S,tm,ac;
+const ex=()=>EX[S.ex%EX.length];
+const steps=(a,kind,label)=>a.map((w,i)=>({kind,label,secs:w[1],text:w[0],sub:label+" "+(i+1)+" of "+a.length}));
+
+function show(p){
+  $("app").dataset.k=p.kind;$("label").textContent=p.label;$("time").textContent=p.wait?"Set":fmt(p.secs);
+  $("text").textContent=p.text;$("sub").textContent=p.sub;
+  $("stat").textContent=(S.focus||S.sets)?Math.round(S.min)+" min studied, "+S.sets+" sets":"";
+}
+function reset(mode){
+  clearInterval(tm);document.title="Study timer";
+  S={mode,cur:null,q:[],ex:0,focus:0,sets:0,min:0,run:false,fin:false,end:0,left:0};
+  $("mDeep").setAttribute("aria-pressed",mode==="deep");$("mSets").setAttribute("aria-pressed",mode==="sets");
+  $("go").textContent="Start";$("sum").hidden=true;$("copy").hidden=true;
+  show({kind:"idle",label:"Ready",secs:mode==="deep"?1500:450,text:"",sub:mode==="deep"?"25 min focus, 5 min break, 15 min every 4th":"Beeps every 7.5 min. Do your set, then tap Set done"});
+}
+function beep(){
+  try{ac=ac||new AudioContext();[0,.25].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
+    o.frequency.value=i?880:660;o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.4)})}catch(e){}
+}
+function next(){
+  if(S.q.length)return S.q.shift();
+  if(S.fin)return null;
+  const k=S.cur&&S.cur.kind;
+  if(S.mode==="sets"){
+    if(k==="study")return{kind:"set",label:"Set time",secs:0,wait:true,text:ex(),sub:"Do your set, then tap Set done"};
+    return{kind:"study",label:"Study",secs:450,text:"Next set: "+ex(),sub:""};
+  }
+  if(k==="focus"){
+    const long=S.focus>0&&S.focus%4===0;
+    return{kind:"break",label:long?"Long break":"Break",secs:long?900:300,text:ex(),sub:long?"Do your set, then read Atomic Habits":"Do your set"};
+  }
+  return{kind:"focus",label:"Focus",secs:1500,text:"Next break: "+ex(),sub:""};
+}
+function run(on){
+  S.run=on;clearInterval(tm);$("go").textContent=on?"Pause":"Resume";
+  if(on){S.end=Date.now()+S.left*1000;tm=setInterval(tick,250)}
+}
+function tick(){
+  S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));
+  $("time").textContent=fmt(S.left);document.title=fmt(S.left)+" "+S.cur.label;
+  if(S.left<=0)done();
+}
+function start(p){
+  if(!p)return end();
+  S.cur=p;S.left=p.secs;show(p);
+  if(p.wait){clearInterval(tm);S.run=false;$("go").textContent="Set done";document.title="Do your set";return}
+  run(true);
+}
+function done(skipped){
+  const k=S.cur.kind;
+  if(k==="focus"){S.focus++;if(!skipped)S.min+=25}
+  else if(k==="study"){if(!skipped)S.min+=7.5}
+  else if(k==="set"||k==="break"){if(!skipped)S.sets++;S.ex++}
+  if(!skipped&&k!=="set")beep();
+  start(next());
+}
+function end(){
+  clearInterval(tm);S.run=false;S.cur={kind:"end",label:"Done"};document.title="Study timer";
+  show({kind:"end",label:"Done",secs:0,text:"Session complete",sub:""});
+  $("go").textContent="New session";
+  $("sum").textContent=new Date().toLocaleDateString()+": "+Math.round(S.min)+" min studied, "+S.sets+" sets.";
+  $("sum").hidden=false;$("copy").hidden=false;$("copy").textContent="Copy log";
+}
+$("go").onclick=()=>{
+  if(!S.cur){
+    if($("warm").checked)S.q=steps(WARM,"warm","Warm-up");
+    try{ac=ac||new AudioContext()}catch(e){}
+    return start(next());
+  }
+  if(S.cur.kind==="end")return reset(S.mode);
+  if(S.cur.kind==="set")return done();
+  run(!S.run);
+};
+$("skip").onclick=()=>{if(S.cur&&S.cur.kind!=="end")done(true)};
+$("fin").onclick=()=>{
+  if(!S.cur||S.cur.kind==="end"||S.fin)return;
+  S.fin=true;S.q=steps(COOL,"cool","Cooldown");start(next());
+};
+$("mDeep").onclick=()=>reset("deep");
+$("mSets").onclick=()=>reset("sets");
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("sum").textContent);$("copy").textContent="Copied"}catch(e){}};
+reset("deep");
+</script>
+</body>
+</html>
